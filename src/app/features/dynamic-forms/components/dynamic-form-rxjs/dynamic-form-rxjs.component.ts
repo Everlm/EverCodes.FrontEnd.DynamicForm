@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { Subject, takeUntil, BehaviorSubject, combineLatest, map, delay } from 'rxjs';
 import { FormDefinitionRxjsService } from '../../services/form-definition-rxjs.service';
+import { createEmptyUser, User } from '../../models/user.interface';
 
 /**
  * Componente que usa RxJS Service
@@ -44,7 +45,8 @@ export class DynamicFormRxjsComponent implements OnInit, OnDestroy {
 
   //form state
   form = new FormGroup({});
-  model: any = {};
+  // model: any = {};
+  model: User = createEmptyUser();
 
   // Observable combinado que mantiene el loading visible por el tiempo mínimo
   loading$ = combineLatest([this.service.loading$, this.showLoading$]).pipe(
@@ -124,6 +126,33 @@ export class DynamicFormRxjsComponent implements OnInit, OnDestroy {
     //   .subscribe();
   }
 
+  //Envía los datos del formulario al servidor
+  private submitFormData(): void {
+    console.log('Formulario enviado');
+
+    this.formName$.pipe(takeUntil(this.destroy$)).subscribe((formName) => {
+      console.log('Nombre del formulario:', formName);
+    });
+
+    console.log('Datos del formulario (JSON):');
+    console.log(JSON.stringify(this.model, null, 2));
+
+    // Mostrar estadísticas del formulario
+    this.formStats$.pipe(takeUntil(this.destroy$)).subscribe((stats) => {
+      console.log('Estadísticas del formulario:', stats);
+    });
+
+    console.table(this.model);
+
+    // this.service
+    //   .submitFormData(this.model)
+    //   .pipe(takeUntil(this.destroy$))
+    //   .subscribe({
+    //     next: (response) => this.handleSubmitSuccess(response),
+    //     error: (err) => this.handleSubmitError(err),
+    //   });
+  }
+
   /**
    * Marca todos los campos del formulario como touched
    * para mostrar los mensajes de validación
@@ -150,33 +179,6 @@ export class DynamicFormRxjsComponent implements OnInit, OnDestroy {
         console.log(`Campo "${key}":`, control.errors);
       }
     });
-  }
-
-  //Envía los datos del formulario al servidor
-  private submitFormData(): void {
-    console.log('Formulario enviado');
-
-    this.formName$.pipe(takeUntil(this.destroy$)).subscribe((formName) => {
-      console.log('Nombre del formulario:', formName);
-    });
-
-    console.log('Datos del formulario (JSON):');
-    console.log(JSON.stringify(this.model, null, 2));
-
-    // Mostrar estadísticas del formulario
-    this.formStats$.pipe(takeUntil(this.destroy$)).subscribe((stats) => {
-      console.log('Estadísticas del formulario:', stats);
-    });
-
-    console.table(this.model);
-
-    // this.service
-    //   .submitFormData(this.model)
-    //   .pipe(takeUntil(this.destroy$))
-    //   .subscribe({
-    //     next: (response) => this.handleSubmitSuccess(response),
-    //     error: (err) => this.handleSubmitError(err),
-    //   });
   }
 
   //Limpia todas las suscripciones activas
